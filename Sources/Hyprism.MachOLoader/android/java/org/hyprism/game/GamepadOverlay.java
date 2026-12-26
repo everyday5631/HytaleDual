@@ -310,6 +310,11 @@ public class GamepadOverlay extends View {
         invalidate();
     }
 
+    /** Whether a real gamepad is connected; the touch controls are hidden while it is. */
+    boolean hasPhysicalGamepad() {
+        return physical;
+    }
+
     /** Opens the layout editor (from the panel), turning the pad on first if it was off. */
     void startEditor() {
         if (!enabled)
@@ -538,13 +543,18 @@ public class GamepadOverlay extends View {
     }
 
     // A short key press through SDL's own Android key path (see the note above).
-    private void tapKey(int keycode) {
+    void tapKey(int keycode) {
         releaseHotbarKey();
         hotbarKey = keycode;
         org.libsdl.app.SDLActivity.onNativeKeyDown(hotbarKey);
         handler.postDelayed(hotbarUp, 60);
         if (debug)
             Log.v(TAG, "key " + keycode);
+    }
+
+    /** Lets go of a key still held by {@link #tapKey}. */
+    void releaseKey() {
+        releaseHotbarKey();
     }
 
     private void releaseHotbarKey() {

@@ -51,6 +51,15 @@ final class GameSettings {
         return Math.max(0.6f, Math.min(1.6f, prefs(c).getFloat("controlSize", 1f)));
     }
 
+    /** Whether the control deck shows on a second screen. */
+    static boolean bottomScreen(Context c) {
+        return prefs(c).getBoolean("bottomScreen", true);
+    }
+
+    static void setBottomScreen(Context c, boolean on) {
+        prefs(c).edit().putBoolean("bottomScreen", on).apply();
+    }
+
     static void setRenderHeight(Context c, int height) {
         prefs(c).edit().putInt("renderHeight", height).apply();
     }

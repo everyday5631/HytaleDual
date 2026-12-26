@@ -26,15 +26,19 @@ final class GameSettingsPanel extends FrameLayout {
     private static final int BG = 0xFF16181D, TEXT = 0xFFE9ECF2, HINT = 0xFF9AA0AB, ACCENT = 0xFFF2B33D,
         CHIP = 0xFF262A32, LINE = 0xFF2C3038;
 
+    // The context of the screen the panel is drawn on; the activity's own, or the second screen's.
+    private final Context ui;
     private final HytaleActivity activity;
+    private Runnable onClosed;
     private final GamepadOverlay pad;
     private final LinearLayout card;
     private final TextView restartNote;
     private final Button restartButton;
     private final TextView[] chips = new TextView[GameSettings.RESOLUTIONS.length];
 
-    GameSettingsPanel(HytaleActivity activity, GamepadOverlay pad) {
-        super(activity);
+    GameSettingsPanel(Context ui, HytaleActivity activity, GamepadOverlay pad) {
+        super(ui);
+        this.ui = ui;
         this.activity = activity;
         this.pad = pad;
         setVisibility(GONE);
@@ -42,21 +46,22 @@ final class GameSettingsPanel extends FrameLayout {
         setOnClickListener(v -> hide()); // a tap outside the card closes it
         setBackgroundColor(0xB3000000);
 
-        ScrollView scroll = new ScrollView(activity);
+        ScrollView scroll = new ScrollView(ui);
         scroll.setFillViewport(false);
-        card = new LinearLayout(activity);
+        card = new LinearLayout(ui);
         card.setOrientation(LinearLayout.VERTICAL);
         int pad16 = dp(20);
         card.setPadding(pad16, pad16, pad16, pad16);
         card.setBackground(round(BG, dp(16)));
         scroll.addView(card, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT));
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(560), ViewGroup.LayoutParams.WRAP_CONTENT,
+        int width = Math.min(dp(560), getResources().getDisplayMetrics().widthPixels - dp(24));
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT,
             Gravity.CENTER);
         lp.topMargin = lp.bottomMargin = dp(12);
         addView(scroll, lp);
 
-        LinearLayout header = new LinearLayout(activity);
+        LinearLayout header = new LinearLayout(ui);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = text("Device settings", 20, TEXT, true);
@@ -67,7 +72,7 @@ final class GameSettingsPanel extends FrameLayout {
         card.addView(header);
 
         // 3D resolution
-        LinearLayout chipRow = new LinearLayout(activity);
+        LinearLayout chipRow = new LinearLayout(ui);
         chipRow.setOrientation(LinearLayout.HORIZONTAL);
         for (int i = 0; i < chips.length; i++) {
             int height = GameSettings.RESOLUTIONS[i];
@@ -113,7 +118,7 @@ final class GameSettingsPanel extends FrameLayout {
                 pad.reloadSettings();
             }), false);
 
-        SeekBar size = new SeekBar(activity);
+        SeekBar size = new SeekBar(ui);
         size.setMax(100); // 60% to 160%
         size.setProgress(Math.round((GameSettings.controlSize(activity) - 0.6f) * 100));
         size.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -137,6 +142,8 @@ final class GameSettingsPanel extends FrameLayout {
             ViewGroup.LayoutParams.WRAP_CONTENT);
         ep.topMargin = dp(14);
         card.addView(edit, ep);
+        // With a real gamepad the touch controls are hidden, so their editor would be an invisible layer.
+        edit.setVisibility(pad.hasPhysicalGamepad() ? GONE : VISIBLE);
 
         restartNote = text("Resolution, battery mode and textures apply after the game restarts.", 13, ACCENT, false);
         restartNote.setPadding(0, dp(14), 0, dp(6));
@@ -159,6 +166,12 @@ final class GameSettingsPanel extends FrameLayout {
     void hide() {
         setVisibility(GONE);
         pad.panelClosed();
+        if (onClosed != null)
+            onClosed.run();
+    }
+
+    void setOnClosed(Runnable closed) {
+        onClosed = closed;
     }
 
     boolean isOpen() {
@@ -212,11 +225,11 @@ final class GameSettingsPanel extends FrameLayout {
 
     /** A label and hint with the control below (wide controls) or beside (switches). */
     private void row(String label, String hint, View control, boolean below) {
-        LinearLayout row = new LinearLayout(activity);
+        LinearLayout row = new LinearLayout(ui);
         row.setOrientation(below ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         row.setGravity(below ? Gravity.START : Gravity.CENTER_VERTICAL);
         row.setPadding(0, dp(14), 0, dp(14));
-        LinearLayout words = new LinearLayout(activity);
+        LinearLayout words = new LinearLayout(ui);
         words.setOrientation(LinearLayout.VERTICAL);
         words.addView(text(label, 16, TEXT, true));
         TextView h = text(hint, 12, HINT, false);
@@ -233,7 +246,7 @@ final class GameSettingsPanel extends FrameLayout {
             cp.leftMargin = dp(16);
             row.addView(control, cp);
         }
-        View line = new View(activity);
+        View line = new View(ui);
         line.setBackgroundColor(LINE);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1);
         lp.topMargin = dp(8);
@@ -242,7 +255,7 @@ final class GameSettingsPanel extends FrameLayout {
     }
 
     private TextView text(String s, int sp, int color, boolean bold) {
-        TextView t = new TextView(activity);
+        TextView t = new TextView(ui);
         t.setText(s);
         t.setTextSize(sp);
         t.setTextColor(color);
@@ -252,7 +265,7 @@ final class GameSettingsPanel extends FrameLayout {
     }
 
     private Button button(String s, boolean accent) {
-        Button b = new Button(activity);
+        Button b = new Button(ui);
         b.setText(s);
         b.setAllCaps(false);
         b.setTextColor(accent ? 0xFF141409 : TEXT);

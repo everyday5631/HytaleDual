@@ -14,7 +14,7 @@ SPDX-License-Identifier: GPL-3.0-only
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.VIBRATE" />
 
-  <application android:label="Hytale (Hyprism)"
+  <application android:label="HytaleDual"
       android:appCategory="game"
       android:hardwareAccelerated="true"
       android:extractNativeLibs="true"
@@ -22,7 +22,7 @@ SPDX-License-Identifier: GPL-3.0-only
       android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
     <activity android:name="org.hyprism.game.HytaleActivity"
         android:exported="true"
-        android:label="Hytale (Hyprism)"
+        android:label="HytaleDual"
         android:launchMode="singleInstance"
         android:screenOrientation="sensorLandscape"
         android:configChanges="layoutDirection|locale|grammaticalGender|fontScale|fontWeightAdjustment|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation"

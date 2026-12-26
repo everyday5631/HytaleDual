@@ -26,15 +26,19 @@ final class GameSettingsPanel extends FrameLayout {
     private static final int BG = 0xFF16181D, TEXT = 0xFFE9ECF2, HINT = 0xFF9AA0AB, ACCENT = 0xFFF2B33D,
         CHIP = 0xFF262A32, LINE = 0xFF2C3038;
 
+    // The context of the screen the panel is drawn on; the activity's own, or the second screen's.
+    private final Context ui;
     private final HytaleActivity activity;
+    private Runnable onClosed;
     private final GamepadOverlay pad;
     private final LinearLayout card;
     private final TextView restartNote;
     private final Button restartButton;
     private final TextView[] chips = new TextView[GameSettings.RESOLUTIONS.length];
 
-    GameSettingsPanel(HytaleActivity activity, GamepadOverlay pad) {
-        super(activity);
+    GameSettingsPanel(Context ui, HytaleActivity activity, GamepadOverlay pad) {
+        super(ui);
+        this.ui = ui;
         this.activity = activity;
         this.pad = pad;
         setVisibility(GONE);
@@ -42,36 +46,37 @@ final class GameSettingsPanel extends FrameLayout {
         setOnClickListener(v -> hide()); // a tap outside the card closes it
         setBackgroundColor(0xB3000000);
 
-        ScrollView scroll = new ScrollView(activity);
+        ScrollView scroll = new ScrollView(ui);
         scroll.setFillViewport(false);
-        card = new LinearLayout(activity);
+        card = new LinearLayout(ui);
         card.setOrientation(LinearLayout.VERTICAL);
         int pad16 = dp(20);
         card.setPadding(pad16, pad16, pad16, pad16);
         card.setBackground(round(BG, dp(16)));
         scroll.addView(card, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT));
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(560), ViewGroup.LayoutParams.WRAP_CONTENT,
+        int width = Math.min(dp(560), getResources().getDisplayMetrics().widthPixels - dp(24));
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT,
             Gravity.CENTER);
         lp.topMargin = lp.bottomMargin = dp(12);
         addView(scroll, lp);
 
-        LinearLayout header = new LinearLayout(activity);
+        LinearLayout header = new LinearLayout(ui);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = text("Configurações do celular", 20, TEXT, true);
+        TextView title = text("Device settings", 20, TEXT, true);
         header.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        Button close = button("Fechar", false);
+        Button close = button("Close", false);
         close.setOnClickListener(v -> hide());
         header.addView(close);
         card.addView(header);
 
         // 3D resolution
-        LinearLayout chipRow = new LinearLayout(activity);
+        LinearLayout chipRow = new LinearLayout(ui);
         chipRow.setOrientation(LinearLayout.HORIZONTAL);
         for (int i = 0; i < chips.length; i++) {
             int height = GameSettings.RESOLUTIONS[i];
-            TextView chip = text(height == 0 ? "Jogo" : height + "p", 14, TEXT, true);
+            TextView chip = text(height == 0 ? "Game" : height + "p", 14, TEXT, true);
             chip.setGravity(Gravity.CENTER);
             chip.setPadding(dp(10), dp(8), dp(10), dp(8));
             chip.setOnClickListener(v -> {
@@ -84,36 +89,36 @@ final class GameSettingsPanel extends FrameLayout {
             chipRow.addView(chip, cp);
             chips[i] = chip;
         }
-        row("Resolução do 3D",
-            "Desenha o mundo nessa altura e estica para a tela; a interface continua nítida. Menor é mais leve, bom para celulares fracos. \"Jogo\" usa a escala do próprio jogo.",
+        row("3D resolution",
+            "Draws the world at this height and stretches it to the screen; the interface stays sharp. Lower is lighter. \"Game\" uses the game's own scale.",
             chipRow, true);
 
-        row("Modo bateria",
-            "Joga a uns 45 FPS (30 se a tela não tiver esse modo) em vez de 60: esquenta e gasta menos bateria.",
+        row("Battery mode",
+            "Plays at about 45 FPS (30 if the screen has no such mode) instead of 60: less heat and battery use.",
             toggle(GameSettings.batterySaver(activity), on -> {
                 GameSettings.setBatterySaver(activity, on);
                 refreshRestart();
             }), false);
 
-        row("Texturas mais leves",
-            "Carrega as texturas grandes pela metade: menos memória de vídeo, um pouco menos nítido de perto.",
+        row("Lighter textures",
+            "Loads large textures at half size: less video memory, slightly less sharp up close.",
             toggle(GameSettings.halfTextures(activity), on -> {
                 GameSettings.setHalfTextures(activity, on);
                 refreshRestart();
             }), false);
 
-        row("Pré-gerar mundos novos",
-            "Antes de jogar um mundo novo, gera 1 km em volta de você para explorar depois ficar mais leve. Leva alguns minutos e dá para pular.",
+        row("Pre-generate new worlds",
+            "Before you play a new world, generates 1 km around you so that exploring is lighter later. It takes a few minutes and can be skipped.",
             toggle(GameSettings.pregenerate(activity), on -> GameSettings.setPregenerate(activity, on)), false);
 
-        row("Tocar na tela (estilo Bedrock)",
-            "A mira fica no centro da tela. Tocar em qualquer lugar usa ou coloca o item na mira; segurar quebra ou bate; arrastar mexe a câmera. O botão de bater e quebrar some, o de defender continua. O analógico fica no canto inferior esquerdo.",
+        row("Tap to act (Bedrock style)",
+            "The crosshair stays at the centre of the screen. Tap anywhere to use or place at the crosshair, hold to break or attack, and drag to move the camera. The attack button is hidden and the defend button stays. The stick sits in the bottom left corner.",
             toggle(GameSettings.touchAim(activity), on -> {
                 GameSettings.setTouchAim(activity, on);
                 pad.reloadSettings();
             }), false);
 
-        SeekBar size = new SeekBar(activity);
+        SeekBar size = new SeekBar(ui);
         size.setMax(100); // 60% to 160%
         size.setProgress(Math.round((GameSettings.controlSize(activity) - 0.6f) * 100));
         size.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -126,9 +131,9 @@ final class GameSettingsPanel extends FrameLayout {
             @Override public void onStartTrackingTouch(SeekBar bar) { }
             @Override public void onStopTrackingTouch(SeekBar bar) { }
         });
-        row("Tamanho dos controles", "Aumenta ou diminui todos os botões da tela de uma vez.", size, true);
+        row("Control size", "Makes every on-screen button larger or smaller at once.", size, true);
 
-        Button edit = button("Posição e opacidade dos controles…", true);
+        Button edit = button("Control position and opacity…", true);
         edit.setOnClickListener(v -> {
             hide();
             pad.startEditor();
@@ -137,11 +142,13 @@ final class GameSettingsPanel extends FrameLayout {
             ViewGroup.LayoutParams.WRAP_CONTENT);
         ep.topMargin = dp(14);
         card.addView(edit, ep);
+        // With a real gamepad the touch controls are hidden, so their editor would be an invisible layer.
+        edit.setVisibility(pad.hasPhysicalGamepad() ? GONE : VISIBLE);
 
-        restartNote = text("Resolução, modo bateria e texturas valem depois de reiniciar o jogo.", 13, ACCENT, false);
+        restartNote = text("Resolution, battery mode and textures apply after the game restarts.", 13, ACCENT, false);
         restartNote.setPadding(0, dp(14), 0, dp(6));
         card.addView(restartNote);
-        restartButton = button("Reiniciar o jogo agora", true);
+        restartButton = button("Restart the game now", true);
         restartButton.setOnClickListener(v -> activity.restartGame());
         card.addView(restartButton, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -159,6 +166,12 @@ final class GameSettingsPanel extends FrameLayout {
     void hide() {
         setVisibility(GONE);
         pad.panelClosed();
+        if (onClosed != null)
+            onClosed.run();
+    }
+
+    void setOnClosed(Runnable closed) {
+        onClosed = closed;
     }
 
     boolean isOpen() {
@@ -168,8 +181,8 @@ final class GameSettingsPanel extends FrameLayout {
     private void refreshRestart() {
         boolean needed = GameSettings.restartNeeded(activity);
         restartNote.setText(needed
-            ? "Mudou algo que só vale depois de reiniciar o jogo."
-            : "Resolução, modo bateria e texturas valem depois de reiniciar o jogo.");
+            ? "You changed something that applies only after a restart."
+            : "Resolution, battery mode and textures apply after the game restarts.");
         restartNote.setTextColor(needed ? ACCENT : HINT);
         restartButton.setVisibility(needed ? VISIBLE : GONE);
     }
@@ -189,7 +202,7 @@ final class GameSettingsPanel extends FrameLayout {
         void changed(boolean on);
     }
 
-    // A button that reads "Ligado" or "Desligado": the framework Switch is nearly invisible on the dark card.
+    // A button that reads "On" or "Off": the framework Switch is nearly invisible on the dark card.
     private TextView toggle(boolean on, OnChange change) {
         TextView t = text("", 15, TEXT, true);
         t.setGravity(Gravity.CENTER);
@@ -197,7 +210,7 @@ final class GameSettingsPanel extends FrameLayout {
         t.setPadding(dp(18), dp(10), dp(18), dp(10));
         boolean[] state = { on };
         Runnable paint = () -> {
-            t.setText(state[0] ? "Ligado" : "Desligado");
+            t.setText(state[0] ? "On" : "Off");
             t.setTextColor(state[0] ? 0xFF141409 : TEXT);
             t.setBackground(round(state[0] ? ACCENT : CHIP, dp(10)));
         };
@@ -212,11 +225,11 @@ final class GameSettingsPanel extends FrameLayout {
 
     /** A label and hint with the control below (wide controls) or beside (switches). */
     private void row(String label, String hint, View control, boolean below) {
-        LinearLayout row = new LinearLayout(activity);
+        LinearLayout row = new LinearLayout(ui);
         row.setOrientation(below ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         row.setGravity(below ? Gravity.START : Gravity.CENTER_VERTICAL);
         row.setPadding(0, dp(14), 0, dp(14));
-        LinearLayout words = new LinearLayout(activity);
+        LinearLayout words = new LinearLayout(ui);
         words.setOrientation(LinearLayout.VERTICAL);
         words.addView(text(label, 16, TEXT, true));
         TextView h = text(hint, 12, HINT, false);
@@ -233,7 +246,7 @@ final class GameSettingsPanel extends FrameLayout {
             cp.leftMargin = dp(16);
             row.addView(control, cp);
         }
-        View line = new View(activity);
+        View line = new View(ui);
         line.setBackgroundColor(LINE);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1);
         lp.topMargin = dp(8);
@@ -242,7 +255,7 @@ final class GameSettingsPanel extends FrameLayout {
     }
 
     private TextView text(String s, int sp, int color, boolean bold) {
-        TextView t = new TextView(activity);
+        TextView t = new TextView(ui);
         t.setText(s);
         t.setTextSize(sp);
         t.setTextColor(color);
@@ -252,7 +265,7 @@ final class GameSettingsPanel extends FrameLayout {
     }
 
     private Button button(String s, boolean accent) {
-        Button b = new Button(activity);
+        Button b = new Button(ui);
         b.setText(s);
         b.setAllCaps(false);
         b.setTextColor(accent ? 0xFF141409 : TEXT);

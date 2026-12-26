@@ -535,6 +535,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 
     public bool IsGeneral => SelectedCategory == "general";
     public bool IsDownloads => SelectedCategory == "downloads";
+
+    /// <summary>Gets whether third-party download sources can be added; not on Android</summary>
+    public bool CanAddDownloadSources => !OperatingSystem.IsAndroid();
     public bool IsJava => SelectedCategory == "java";
     public bool IsVisual => SelectedCategory == "visual";
     public bool IsNetwork => SelectedCategory == "network";

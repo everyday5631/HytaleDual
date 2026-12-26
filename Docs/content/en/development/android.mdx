@@ -128,3 +128,9 @@ Device tests link the loader sources into small executables for `adb shell`:
 | Patch | Fix |
 | --- | --- |
 | `mobileglues-shader-source-count.patch` | `glShaderSource` passed the original source count after joining all sources into one string, which made the driver read past the array for multi-part shaders |
+
+## APK workflow {/* #apk-workflow */}
+
+The [Android APK workflow](https://github.com/everyday5631/HytaleDual/actions/workflows/android-apk.yml) builds the single HytaleDual APK from source and uploads it with `SHA256SUMS`. Pushing a `dual-` tag also creates a release.
+
+To sign every build with the same key, add the repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, and `ANDROID_KEY_ALIAS`. The store and key passwords must match. Without them, each build has a throwaway key and does not install over another one.

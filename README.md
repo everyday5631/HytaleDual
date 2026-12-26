@@ -7,7 +7,9 @@ SPDX-License-Identifier: GPL-3.0-only
 
 <img src="docs/media/logo.png" width="420" alt="Hytale: Out of the Breach logo">
 
-# HytaleMobile
+# HytaleDual
+
+**An unofficial fork of [HytaleMobile](https://github.com/BelmanteGu/HytaleMobile) for dual-screen Android handhelds, starting with the AYN Thor Max.** It is not affiliated with or endorsed by Hypixel Studios, HytaleMobile or Hyprism.
 
 **Hytale running natively on Android, from your own account and game files.**
 
@@ -110,18 +112,22 @@ The detailed log, in Portuguese, is in [progress/PROGRESS.md](progress/PROGRESS.
 
 ## 📥 Download
 
-Get **`HytaleMobile-1.0.0.apk`** from the [Releases](https://github.com/BelmanteGu/HytaleMobile/releases) page. That one APK is everything: no computer, no `adb`.
+Test builds come from this repository's **Android APK** workflow (Actions tab). Each run publishes the APK and its SHA-256.
 
-1. Install the APK (allow installs from your browser or file manager).
-2. Open **Hytale**, go to **Profiles → Create New Profile** and sign in with your Hytale account.
-3. In **Instances**, open **Hytale** and tap **Install**. The app downloads the official macOS build (~2 GB) and installs it.
-4. Tap **Launch**. The first time, the app prepares the world server for about 10 seconds; then the game opens.
+1. HytaleDual uses the same app ID as HytaleMobile, so it replaces it. Builds here are signed with a different key: Android will ask you to uninstall HytaleMobile first, which **deletes the game files and local worlds**. Copy `Android/data/org.hyprism.game/files/UserData` somewhere safe before you do.
+2. Install the APK and open **HytaleDual**.
+3. Go to **Profiles → Create New Profile** and sign in with your Hytale account.
+4. In **Instances**, open **Hytale**, tap **Install**, then **Launch**.
 
-Keep the phone on Wi-Fi and charging for the first download. Updating from the older two-APK setup: install this APK over the game app (your worlds stay), sign in once, then uninstall the old **Hyprism** launcher app.
+## 🕹️ Bottom screen
+
+On a device with a second screen, the game stays on the top screen and the bottom screen shows a control deck: hotbar 1 to 9, inventory, map, menu, camera view, player list and the device settings. With one screen nothing changes. The **Turn off** button blanks the deck, and **Turn on bottom screen** brings it back.
+
+The deck sends key presses to the game. It cannot move or change the game's own interface, show item icons, or show which slot is selected.
 
 ## ⚙️ How it works
 
-```
+```text
 One app, org.hyprism.game
 Launcher process (Avalonia, .NET 10)          Game process (:game, no .NET)
  ├─ signs in with the Hytale account           ├─ SetupActivity: Java runtime, server jar
@@ -146,8 +152,8 @@ Launcher process (Avalonia, .NET 10)          Game process (:game, no .NET)
 The full guide is in [Docs/content/en/development/android.mdx](Docs/content/en/development/android.mdx). Short version, on Linux or macOS with the Android SDK/NDK, .NET 10, JDK 21, CMake, Ninja and Rust with `cargo-ndk`:
 
 ```bash
-git clone https://github.com/BelmanteGu/HytaleMobile
-cd HytaleMobile/Sources/Hyprism.MachOLoader
+git clone https://github.com/everyday5631/HytaleDual
+cd HytaleDual/Sources/Hyprism.MachOLoader
 
 ./deps.sh && ./build.sh            # SDL3, MobileGlues, OpenAL Soft, the loader
 server/build-natives.sh            # the server's natives for Android
@@ -195,6 +201,7 @@ The app keeps the game files in `/sdcard/Android/data/org.hyprism.game/files`.
 
 ## 💜 Credits
 
+- [HytaleMobile](https://github.com/BelmanteGu/HytaleMobile) by Projeto Belmante, which this fork is based on
 - [Hyprism](https://github.com/hyprismteam/Hyprism), the launcher this project is built on, by the Hyprism team and contributors
 - [SDL](https://libsdl.org/), [MobileGlues](https://github.com/MobileGL-Dev/MobileGlues) and [OpenAL Soft](https://github.com/kcat/openal-soft) on the client side
 - [.NET](https://dotnet.microsoft.com/) and [Avalonia](https://avaloniaui.net/) for the launcher

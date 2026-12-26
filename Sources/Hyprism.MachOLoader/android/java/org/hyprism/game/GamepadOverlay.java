@@ -310,6 +310,11 @@ public class GamepadOverlay extends View {
         invalidate();
     }
 
+    /** Whether a real gamepad is connected; the touch controls are hidden while it is. */
+    boolean hasPhysicalGamepad() {
+        return physical;
+    }
+
     /** Opens the layout editor (from the panel), turning the pad on first if it was off. */
     void startEditor() {
         if (!enabled)
@@ -538,13 +543,18 @@ public class GamepadOverlay extends View {
     }
 
     // A short key press through SDL's own Android key path (see the note above).
-    private void tapKey(int keycode) {
+    void tapKey(int keycode) {
         releaseHotbarKey();
         hotbarKey = keycode;
         org.libsdl.app.SDLActivity.onNativeKeyDown(hotbarKey);
         handler.postDelayed(hotbarUp, 60);
         if (debug)
             Log.v(TAG, "key " + keycode);
+    }
+
+    /** Lets go of a key still held by {@link #tapKey}. */
+    void releaseKey() {
+        releaseHotbarKey();
     }
 
     private void releaseHotbarKey() {
@@ -811,7 +821,7 @@ public class GamepadOverlay extends View {
 
     // ---- layout editor --------------------------------------------------------------------------
 
-    private static final String[] TOOLS = { "Tamanho −", "Tamanho +", "Opacidade −", "Opacidade +", "Restaurar", "Pronto" };
+    private static final String[] TOOLS = { "Size −", "Size +", "Opacity −", "Opacity +", "Reset", "Done" };
 
     private RectF toolRect(int i) {
         float h = getHeight(), w = getWidth();
@@ -904,7 +914,7 @@ public class GamepadOverlay extends View {
         text.setTextAlign(Paint.Align.CENTER);
         text.setTextSize(h * 0.032f);
         text.setColor(0xFFFFFFFF);
-        canvas.drawText("Arraste os botões. Toque num botão para mudar o tamanho. Opacidade: "
+        canvas.drawText("Drag the buttons. Tap a button to change its size. Opacity: "
             + Math.round(opacity * 100) + "%", getWidth() / 2f, h * 0.40f, text);
         for (int i = 0; i < TOOLS.length; i++) {
             RectF r = toolRect(i);

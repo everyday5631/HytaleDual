@@ -137,3 +137,11 @@ Keys for the client's session certificate go through `org.hyprism.game.KeyBridge
 - The Android status bar covers the top of the game.
 - The launcher stays in the launching state after handing off a game.
 - Touch input reaches the client as SDL mouse events only.
+
+## Second screen {/* #second-screen */}
+
+HytaleDual is a fork for dual-screen handhelds. `BottomScreen` watches `DisplayManager` while `HytaleActivity` is started and shows a `Presentation` on the first presentation display other than the game's own. With no such display it does nothing.
+
+The window has `FLAG_NOT_FOCUSABLE`, so touching it is designed to leave key and gamepad focus with the game. The deck shows how often the game window lost focus, and logcat has the same events under the `HytaleDual` tag.
+
+Buttons send key presses through `GamepadOverlay.tapKey`, which uses SDL's Android key path. The bindings are Hytale's keyboard defaults. The deck cannot read or change the game's interface.

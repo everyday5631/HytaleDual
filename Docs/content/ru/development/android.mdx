@@ -128,3 +128,9 @@ clang++ -std=c++17 -w -Isrc tests/cxx_string_vs_libcxx.cpp -o /tmp/cxxtest && /t
 | Патч | Исправление |
 | --- | --- |
 | `mobileglues-shader-source-count.patch` | `glShaderSource` передавал исходное число частей после объединения всех частей в одну строку, из-за чего драйвер читал за пределами массива для шейдеров из нескольких частей |
+
+## Сборка APK в GitHub Actions {/* #apk-workflow */}
+
+Рабочий процесс [Android APK](https://github.com/everyday5631/HytaleDual/actions/workflows/android-apk.yml) собирает из исходного кода один APK HytaleDual и загружает его вместе с `SHA256SUMS`. Отправка тега с префиксом `dual-` также создаёт релиз.
+
+Чтобы все сборки подписывались одним ключом, добавьте секреты репозитория `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` и `ANDROID_KEY_ALIAS`. Пароли хранилища и ключа должны совпадать. Без них каждая сборка получает временный ключ и не устанавливается поверх другой.

@@ -31,6 +31,7 @@ public class HytaleActivity extends SDLActivity {
     static final String GAME_DIR_EXTRA = "org.hyprism.game.GAME_DIR";
     private boolean batterySaver;
     private GameSettingsPanel settingsPanel;
+    private BottomScreen bottomScreen;
     private static volatile boolean running;
 
     /** Whether the game is open, so the world must not be pre-generated now. */
@@ -72,10 +73,38 @@ public class HytaleActivity extends SDLActivity {
         gamepad.postDelayed(gamepad::restore, 15000);
 
         // The settings panel sits above the controls; the gear in their top bar opens it.
-        settingsPanel = new GameSettingsPanel(this, gamepad);
+        settingsPanel = new GameSettingsPanel(this, this, gamepad);
         addContentView(settingsPanel, new ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         gamepad.setOnOpenSettings(settingsPanel::show);
+        bottomScreen = new BottomScreen(this, gamepad);
+    }
+
+    // The focus and pause lines in the log are how to check that the second screen leaves the game alone.
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (bottomScreen != null)
+            bottomScreen.start();
+    }
+
+    @Override
+    protected void onStop() {
+        if (bottomScreen != null)
+            bottomScreen.stop();
+        super.onStop();
+    }
+
+    @Override
+    protected void onPause() {
+        Log.i("HytaleDual", "game paused");
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        Log.i("HytaleDual", "game resumed");
+        super.onResume();
     }
 
     /**
@@ -248,6 +277,9 @@ public class HytaleActivity extends SDLActivity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
+        Log.i("HytaleDual", "game window focus " + hasFocus);
+        if (bottomScreen != null)
+            bottomScreen.focusChanged(hasFocus);
         if (hasFocus)
             hideSystemBars();
     }

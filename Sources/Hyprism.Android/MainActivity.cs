@@ -10,7 +10,7 @@ using Avalonia.Android;
 namespace Hyprism.Desktop.Android;
 
 [Activity(
-    Label = "Hytale",
+    Label = "HytaleDual",
     Theme = "@style/HyprismTheme.NoActionBar",
     Icon = "@drawable/icon",
     MainLauncher = true,

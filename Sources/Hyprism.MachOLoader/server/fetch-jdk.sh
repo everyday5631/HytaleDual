@@ -17,6 +17,10 @@ rm -rf build/termux/root && mkdir -p build/termux/root
 for p in openjdk-25 libandroid-shmem libandroid-spawn zlib; do
     f=$(awk -v p="$p" '$1=="Package:"{cur=$2} $1=="Filename:" && cur==p{print $2; exit}' build/termux/Packages)
     curl -fsS "$repo/$f" -o "build/termux/$p.deb"
+    # The index's hash, so a truncated or swapped package stops the build; printed to record what went in.
+    h=$(awk -v f="$f" '$1=="Filename:"{found=($2==f)} found && $1=="SHA256:"{print $2; exit}' build/termux/Packages)
+    echo "$h  build/termux/$p.deb" | sha256sum -c - >&2
+    echo "termux $f $h"
     t=$(mktemp -d)
     (cd "$t" && bsdtar -xf "$OLDPWD/build/termux/$p.deb" 2>/dev/null || (cd "$t" && ar x "$OLDPWD/build/termux/$p.deb"))
     tar -xf "$t"/data.tar.* -C build/termux/root

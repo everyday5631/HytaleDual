@@ -36,6 +36,10 @@ public static class MirrorCatalogLoader
     /// <returns>List of IVersionSource instances created from mirror meta files</returns>
     public static List<IVersionSource> LoadAll(string appDir, HttpClient httpClient)
     {
+        // HytaleDual: on Android, game files come only from Hytale's own servers.
+        if (OperatingSystem.IsAndroid())
+            return [];
+
         var mirrorsDir = Path.Combine(appDir, MirrorsDirName);
 
         if (!Directory.Exists(mirrorsDir) || !Directory.EnumerateFiles(mirrorsDir, $"*{MirrorFileExtension}").Any())
@@ -120,7 +124,7 @@ public static class MirrorCatalogLoader
         var mirrorsDir = GetMirrorsDirectory(appDir);
         var metas = new List<MirrorMeta>();
 
-        if (!Directory.Exists(mirrorsDir))
+        if (OperatingSystem.IsAndroid() || !Directory.Exists(mirrorsDir))
             return metas;
 
         var files = Directory.GetFiles(mirrorsDir, $"*{MirrorFileExtension}");

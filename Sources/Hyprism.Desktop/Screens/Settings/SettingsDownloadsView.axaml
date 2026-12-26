@@ -81,6 +81,7 @@ SPDX-License-Identifier: GPL-3.0-only
                           Grid.Column="1"
                           Classes="dataAddAction"
                           Theme="{StaticResource SettingsActionButtonTheme}"
+                          IsVisible="{Binding CanAddDownloadSources}"
                           Command="{Binding ShowAddMirrorCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                       <TextBlock Text="+" FontSize="20" VerticalAlignment="Center" />

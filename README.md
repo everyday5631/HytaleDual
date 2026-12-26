@@ -121,13 +121,13 @@ Test builds come from this repository's **Android APK** workflow (Actions tab). 
 
 ## 🕹️ Bottom screen
 
-On a device with a second screen, the game stays on the top screen and the bottom screen shows a control deck: hotbar 1 to 9, inventory, map, menu, camera view and the device settings. With one screen nothing changes. The **Turn off** button on the deck hides it; turn it back on with **Bottom screen** in the device settings.
+On a device with a second screen, the game stays on the top screen and the bottom screen shows a control deck: hotbar 1 to 9, inventory, map, menu, camera view, player list and the device settings. With one screen nothing changes. The **Turn off** button blanks the deck, and **Turn on bottom screen** brings it back.
 
 The deck sends key presses to the game. It cannot move or change the game's own interface, show item icons, or show which slot is selected.
 
 ## ⚙️ How it works
 
-```
+```text
 One app, org.hyprism.game
 Launcher process (Avalonia, .NET 10)          Game process (:game, no .NET)
  ├─ signs in with the Hytale account           ├─ SetupActivity: Java runtime, server jar
